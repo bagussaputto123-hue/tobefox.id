@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToBeFox | Modern Web Developer Portfolio</title>
+     <link rel="icon" href="ToBeFox_logo.jpeg" type="image/x-icon">
+
+    <!-- Google Fonts: Sora (Headings) and Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Sora', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0B0F19', // Deep Dark Navy Background
+                            800: '#111827',
+                            700: '#1F2937',
+                        },
+                        brand: {
+                            purple: '#7C3AED',
+                            cyan: '#06B6D4',
+                            orange: '#FF6B00', // Fox Orange
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for nuances not covered by Tailwind utilities */
+        body {
+            background-color: #0B0F19;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(31, 41, 55, 0.4), rgba(17, 24, 39, 0.4));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #C084FC, #22D3EE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-orange {
+            background: linear-gradient(to right, #FF6B00, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas Container */
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            /* Behind content */
+            pointer-events: none;
+            /* Let clicks pass through to content if needed, but we want 3D interactive */
+            pointer-events: auto;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-code text-brand-cyan text-2xl"></i>
+                    <span class="font-heading font-bold text-2xl tracking-tight">
+                        ToBe<span class="text-gradient-orange">Fox</span>
+                    </span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#services"
+                        class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Services</a>
+                    <a href="#portfolio"
+                        class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Portfolio</a>
+                    <a href="#why-me" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Why
+                        Me</a>
+                    <a href="#testimonials"
+                        class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Testimonials</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden md:flex">
+                    <a href="#contact"
+                        class="px-6 py-2.5 rounded-full bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-semibold text-sm hover:shadow-lg hover:shadow-purple-500/25 transition-all transform hover:-translate-y-0.5">
+                        Hire Me
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-300 hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-white/5 absolute w-full">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#services"
+                    class="block px-3 py-2 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-md">Services</a>
+                <a href="#portfolio"
+                    class="block px-3 py-2 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-md">Portfolio</a>
+                <a href="#why-me"
+                    class="block px-3 py-2 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-md">Why
+                    Me</a>
+                <a href="#testimonials"
+                    class="block px-3 py-2 text-base font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-md">Testimonials</a>
+                <a href="#contact"
+                    class="block w-full text-center mt-4 px-6 py-3 rounded-lg bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-semibold">
+                    Hire Me
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-20">
+            <div
+                class="absolute top-0 -left-4 w-96 h-96 bg-brand-purple/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob">
+            </div>
+            <div
+                class="absolute top-0 -right-4 w-96 h-96 bg-brand-cyan/20 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000">
+            </div>
+            <div
+                class="absolute -bottom-32 left-20 w-96 h-96 bg-brand-orange/10 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000">
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="hero-content text-center lg:text-left reveal active">
+                    <div
+                        class="inline-flex items-center px-3 py-1 rounded-full border border-brand-cyan/30 bg-brand-cyan/10 text-brand-cyan text-xs font-medium mb-6">
+                        <span class="flex h-2 w-2 rounded-full bg-brand-cyan mr-2 animate-pulse"></span>
+                        Available for new projects
+                    </div>
+                    <h1 class="font-heading text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                        Modern Websites for <br>
+                        <span class="text-gradient">Growing Businesses</span>
+                    </h1>
+                    <p class="text-lg text-slate-400 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                        We build fast, modern, and professional websites for businesses and UMKM that convert visitors
+                        into loyal customers.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#contact"
+                            class="px-8 py-4 rounded-full bg-white text-navy-900 font-bold hover:bg-slate-200 transition-colors shadow-lg shadow-white/10">
+                            Start a Project
+                        </a>
+                        <a href="#portfolio"
+                            class="px-8 py-4 rounded-full border border-white/20 text-white font-semibold hover:bg-white/5 hover:border-white/40 transition-all backdrop-blur-sm">
+                            View Portfolio
+                        </a>
+                    </div>
+
+                    <!-- Trust Indicators -->
+                    <div class="mt-10 pt-10 border-t border-white/5">
+                        <p class="text-sm text-slate-500 mb-4">Trusted Technologies</p>
+                        <div
+                            class="flex gap-6 justify-center lg:justify-start opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                            <i class="fa-brands fa-html5 text-3xl hover:text-orange-500 transition-colors"></i>
+                            <i class="fa-brands fa-css3-alt text-3xl hover:text-blue-500 transition-colors"></i>
+                            <i class="fa-brands fa-js text-3xl hover:text-yellow-400 transition-colors"></i>
+                            <i class="fa-brands fa-react text-3xl hover:text-cyan-400 transition-colors"></i>
+                            <i class="fa-brands fa-figma text-3xl hover:text-purple-400 transition-colors"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Animation Container -->
+                <div class="relative h-[400px] lg:h-[600px] w-full reveal delay-200">
+                    <div id="canvas-container" class="cursor-move" title="Drag to rotate"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Our Premium Services</h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-brand-purple to-brand-cyan mx-auto rounded-full"></div>
+                <p class="mt-4 text-slate-400 max-w-2xl mx-auto">Tailored digital solutions designed to elevate your
+                    brand and streamline your business operations.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service Card 1 -->
+                <div class="glass-card p-8 rounded-2xl reveal">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-blue-500/10 flex items-center justify-center mb-6 text-blue-400">
+                        <i class="fa-solid fa-briefcase text-2xl"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3 text-white">Business Website</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Professional corporate sites that establish
+                        credibility and showcase your brand identity.</p>
+                </div>
+
+                <!-- Service Card 2 -->
+                <div class="glass-card p-8 rounded-2xl reveal" style="transition-delay: 100ms;">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-orange-500/10 flex items-center justify-center mb-6 text-orange-400">
+                        <i class="fa-solid fa-store text-2xl"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3 text-white">UMKM Website</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Affordable, high-performance solutions for small
+                        businesses to reach local customers.</p>
+                </div>
+
+                <!-- Service Card 3 -->
+                <div class="glass-card p-8 rounded-2xl reveal" style="transition-delay: 200ms;">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-purple-500/10 flex items-center justify-center mb-6 text-purple-400">
+                        <i class="fa-solid fa-rocket text-2xl"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3 text-white">Landing Page</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">High-converting single pages designed specifically
+                        for marketing campaigns and products.</p>
+                </div>
+
+                <!-- Service Card 4 -->
+                <div class="glass-card p-8 rounded-2xl reveal" style="transition-delay: 300ms;">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-cyan-500/10 flex items-center justify-center mb-6 text-cyan-400">
+                        <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3 text-white">Website Redesign</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Modernize your existing web presence with updated
+                        UI/UX and faster performance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-24 bg-navy-800/50 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Featured Projects</h2>
+                    <p class="text-slate-400">A glimpse into our recent digital craftsmanship.</p>
+                </div>
+                <a href="#"
+                    class="hidden md:inline-flex items-center text-brand-cyan hover:text-white transition-colors mt-4 md:mt-0">
+                    View All Projects <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Project 1 -->
+                <div class="group relative rounded-2xl overflow-hidden cursor-pointer reveal">
+                    <img src="Screenshot 2026-03-07 121557.png" alt="Project 1"
+                        class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-brand-orange text-xs font-bold uppercase tracking-wider mb-2">Company</span>
+                        <h3 class="font-heading text-xl font-bold text-white mb-2">Nextgen Corp</h3>
+                        <p class="text-slate-300 text-sm mb-4">A modern dashboard for company</p>
+                        <span class="text-brand-cyan text-sm font-medium flex items-center">View Case Study <i
+                                class="fa-solid fa-arrow-right ml-2"></i></span>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="group relative rounded-2xl overflow-hidden cursor-pointer reveal"
+                    style="transition-delay: 100ms;">
+                    <img src="Screenshot 2026-03-07 122125.png" alt="Project 2"
+                        class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span
+                            class="text-brand-purple text-xs font-bold uppercase tracking-wider mb-2">Architecture</span>
+                        <h3 class="font-heading text-xl font-bold text-white mb-2">Urban Build Studio</h3>
+                        <p class="text-slate-300 text-sm mb-4">Portfolio site for an architecture firm.</p>
+                        <span class="text-brand-cyan text-sm font-medium flex items-center">View Case Study <i
+                                class="fa-solid fa-arrow-right ml-2"></i></span>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="group relative rounded-2xl overflow-hidden cursor-pointer reveal"
+                    style="transition-delay: 200ms;">
+                    <img src="Screenshot 2026-03-07 121231.png" alt="Project 3"
+                        class="w-full h-80 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-green-400 text-xs font-bold uppercase tracking-wider mb-2">E-Commerce</span>
+                        <h3 class="font-heading text-xl font-bold text-white mb-2">Fresh Organic Store</h3>
+                        <p class="text-slate-300 text-sm mb-4">Online grocery platform with delivery integration.</p>
+                        <span class="text-brand-cyan text-sm font-medium flex items-center">View Case Study <i
+                                class="fa-solid fa-arrow-right ml-2"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center md:hidden">
+                <a href="#" class="inline-flex items-center text-brand-cyan hover:text-white transition-colors">
+                    View All Projects <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Me Section -->
+    <section id="why-me" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h2 class="font-heading text-3xl md:text-4xl font-bold mb-6">Why Choose <span
+                            class="text-gradient-orange">ToBeFox</span>?</h2>
+                    <p class="text-slate-400 mb-8 text-lg">In a digital world full of noise, we build clarity. Our focus
+                        is on performance, aesthetics, and results that matter.</p>
+
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-purple/20 flex items-center justify-center text-brand-purple mt-1">
+                                <i class="fa-solid fa-paintbrush"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-white font-bold text-lg">Modern Design</h4>
+                                <p class="text-slate-400 text-sm">Aesthetics that capture attention and reflect your
+                                    brand's premium status.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-cyan/20 flex items-center justify-center text-brand-cyan mt-1">
+                                <i class="fa-solid fa-mobile-screen"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-white font-bold text-lg">Mobile Responsive</h4>
+                                <p class="text-slate-400 text-sm">Flawless experience across all devices, from desktops
+                                    to smartphones.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-orange/20 flex items-center justify-center text-brand-orange mt-1">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-white font-bold text-lg">Fast Loading</h4>
+                                <p class="text-slate-400 text-sm">Optimized code ensures your site loads instantly,
+                                    improving SEO and user retention.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 mt-1">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-white font-bold text-lg">SEO Friendly</h4>
+                                <p class="text-slate-400 text-sm">Built with semantic HTML and best practices to rank
+                                    higher on Google.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Abstract Visual Representation -->
+                <div class="relative reveal delay-200">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-brand-purple to-brand-cyan rounded-2xl blur-2xl opacity-20 transform rotate-3">
+                    </div>
+                    <div class="glass-card rounded-2xl p-8 relative">
+                        <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-4">
+                            <div class="flex space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <div class="text-slate-500 text-xs font-mono">stats.js</div>
+                        </div>
+                        <div class="space-y-4 font-mono text-sm">
+                            <div class="flex justify-between text-slate-300">
+                                <span>Performance</span>
+                                <span class="text-green-400">98%</span>
+                            </div>
+                            <div class="w-full bg-navy-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-brand-cyan to-blue-500 h-2 rounded-full"
+                                    style="width: 98%"></div>
+                            </div>
+
+                            <div class="flex justify-between text-slate-300">
+                                <span>Accessibility</span>
+                                <span class="text-brand-purple">100%</span>
+                            </div>
+                            <div class="w-full bg-navy-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-brand-purple to-pink-500 h-2 rounded-full"
+                                    style="width: 100%"></div>
+                            </div>
+
+                            <div class="flex justify-between text-slate-300">
+                                <span>Best Practices</span>
+                                <span class="text-brand-orange">95%</span>
+                            </div>
+                            <div class="w-full bg-navy-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-brand-orange to-yellow-500 h-2 rounded-full"
+                                    style="width: 95%"></div>
+                            </div>
+                        </div>
+                        <div class="mt-8 p-4 bg-green-500/10 border border-green-500/20 rounded-lg flex items-center">
+                            <i class="fa-solid fa-check-circle text-green-400 text-xl mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold text-sm">Audit Passed</h5>
+                                <p class="text-slate-400 text-xs">Your website is optimized for success.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-24 bg-navy-800/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-heading text-3xl md:text-4xl font-bold text-center mb-16 reveal">Client Testimonials</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="glass-card p-8 rounded-2xl reveal">
+                    <div class="flex items-center mb-4 text-brand-orange">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6 italic">"ToBeFox transformed our online presence. The new design is
+                        sleek, fast, and our sales have increased by 40% since launch."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/seed/user1/100/100" alt="Client"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="text-white font-bold text-sm">Sarah Jenkins</h4>
+                            <p class="text-slate-500 text-xs">CEO, TechStart</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="glass-card p-8 rounded-2xl reveal" style="transition-delay: 100ms;">
+                    <div class="flex items-center mb-4 text-brand-orange">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6 italic">"Professional, responsive, and incredibly talented. They
+                        understood our vision for the UMKM site perfectly."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/seed/user2/100/100" alt="Client"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="text-white font-bold text-sm">Budi Santoso</h4>
+                            <p class="text-slate-500 text-xs">Founder, Warung Digital</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="glass-card p-8 rounded-2xl reveal" style="transition-delay: 200ms;">
+                    <div class="flex items-center mb-4 text-brand-orange">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6 italic">"The 3D elements and animations on our landing page blew
+                        everyone away. Highly recommended for modern brands."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/seed/user3/100/100" alt="Client"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="text-white font-bold text-sm">Emily Chen</h4>
+                            <p class="text-slate-500 text-xs">Marketing Dir, NextGen</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative overflow-hidden">
+        <!-- Decoration -->
+        <div
+            class="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-brand-purple/10 to-transparent pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="glass-card rounded-3xl p-8 md:p-12 lg:p-16 border border-white/10 shadow-2xl reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h2 class="font-heading text-3xl md:text-5xl font-bold mb-6">Let's Build Something <br><span
+                                class="text-gradient">Amazing</span></h2>
+                        <p class="text-slate-400 mb-8 text-lg">Ready to start your project? Fill out the form or reach
+                            out directly via WhatsApp or Email.</p>
+
+                        <div class="space-y-6">
+                            <a href="https://wa.me/6285129574853" target="_blank"
+                                class="flex items-center p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group">
+                                <div
+                                    class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 group-hover:scale-110 transition-transform">
+                                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-slate-400 text-sm">Chat on WhatsApp</p>
+                                    <p class="text-white font-bold">+62 851-2957-4853</p>
+                                </div>
+                            </a>
+
+                            <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank"
+                                class="flex items-center p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group">
+                                <div
+                                    class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                                    <i class="fa-regular fa-envelope text-2xl"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-slate-400 text-sm">Send an Email</p>
+                                    <p class="text-white font-bold">tobefox.dev@gmail.com</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <form id="contactForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-2">Name</label>
+                                    <input type="text" required
+                                        class="w-full bg-navy-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-colors"
+                                        placeholder="Your Name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                                    <input type="email" required
+                                        class="w-full bg-navy-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-colors"
+                                        placeholder="email@example.com">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">Project Type</label>
+                                <select
+                                    class="w-full bg-navy-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-colors">
+                                    <option>Business Website</option>
+                                    <option>UMKM Website</option>
+                                    <option>Landing Page</option>
+                                    <option>Redesign</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">Message</label>
+                                <textarea rows="4" required
+                                    class="w-full bg-navy-900 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-colors"
+                                    placeholder="Tell me about your project..."></textarea>
+                            </div>
+                            <button type="submit"
+                                class="w-full py-4 rounded-lg bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold hover:shadow-lg hover:shadow-purple-500/25 transition-all transform hover:-translate-y-1">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 border-t border-white/5 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-code text-brand-cyan text-xl"></i>
+                        <span class="font-heading font-bold text-xl tracking-tight">
+                            ToBe<span class="text-gradient-orange">Fox</span>
+                        </span>
+                    </div>
+                    <p class="text-slate-500 text-sm">
+                        Crafting digital experiences that drive growth and innovation for modern businesses.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Services</h4>
+                    <ul class="space-y-2 text-slate-400 text-sm">
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">Business Website</a></li>
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">UMKM Website</a></li>
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">Landing Page</a></li>
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">Website Redesign</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Company</h4>
+                    <ul class="space-y-2 text-slate-400 text-sm">
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">About</a></li>
+                        <li><a href="#portfolio" class="hover:text-brand-cyan transition-colors">Portfolio</a></li>
+                        <li><a href="#contact" class="hover:text-brand-cyan transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-brand-cyan transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="https://www.instagram.com/tobefox.co?igsh=MXFoa3d2ZTY5eDdydQ=="
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-purple hover:text-white transition-all">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-cyan hover:text-white transition-all">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-black hover:text-white transition-all">
+                            <i class="fa-brands fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-slate-600 text-sm">© 2023 ToBeFox. All rights reserved.</p>
+                <p class="text-slate-600 text-sm mt-2 md:mt-0">Designed with <i
+                        class="fa-solid fa-heart text-red-900"></i> by ToBeFox</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- 1. Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close menu when clicking a link
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // --- 2. Navbar Scroll Effect ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+                navbar.style.background = 'rgba(11, 15, 25, 0.9)';
+            } else {
+                navbar.classList.remove('shadow-lg');
+                navbar.style.background = 'rgba(17, 24, 39, 0.7)';
+            }
+        });
+
+        // --- 3. Scroll Reveal Animation (Intersection Observer) ---
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        };
+
+        const revealOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, revealOptions);
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // --- 4. Three.js Hero Animation ---
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+
+            // Camera Setup
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer Setup
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Object: Abstract Geometric Shape (Icosahedron)
+            const geometry = new THREE.IcosahedronGeometry(2, 0); // Low poly look
+
+            // Material: Wireframe + Physical look
+            const material = new THREE.MeshStandardMaterial({
+                color: 0x22D3EE, // Cyan base
+                wireframe: true,
+                emissive: 0x7C3AED, // Purple glow
+                emissiveIntensity: 0.5,
+                roughness: 0.1,
+                metalness: 0.9
+            });
+
+            // Inner core to block background lines slightly for depth
+            const coreGeometry = new THREE.IcosahedronGeometry(1.8, 0);
+            const coreMaterial = new THREE.MeshBasicMaterial({
+                color: 0x0B0F19 // Dark Navy to match background
+            });
+            const core = new THREE.Mesh(coreGeometry, coreMaterial);
+
+            const mesh = new THREE.Mesh(geometry, material);
+            const group = new THREE.Group();
+            group.add(core);
+            group.add(mesh);
+            scene.add(group);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0x7C3AED, 2, 10); // Purple
+            pointLight1.position.set(5, 5, 5);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x06B6D4, 2, 10); // Cyan
+            pointLight2.position.set(-5, -5, 5);
+            scene.add(pointLight2);
+
+            const pointLight3 = new THREE.PointLight(0xFF6B00, 1, 10); // Orange
+            pointLight3.position.set(0, 5, -5);
+            scene.add(pointLight3);
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 200;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 15;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.5
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Interaction State
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = container.clientWidth / 2;
+            const windowHalfY = container.clientHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                const elapsedTime = clock.getElapsedTime();
+
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+
+                // Smooth rotation based on mouse
+                group.rotation.y += 0.05 * (targetX - group.rotation.y);
+                group.rotation.x += 0.05 * (targetY - group.rotation.x);
+
+                // Continuous rotation
+                group.rotation.z += 0.002;
+                mesh.rotation.x -= 0.002; // Counter rotate wireframe
+
+                // Floating effect
+                group.position.y = Math.sin(elapsedTime) * 0.2;
+
+                // Gentle particle movement
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            };
+
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // Initialize Three.js after DOM load
+        document.addEventListener('DOMContentLoaded', initThreeJS);
+
+        // --- 5. Form Handling (Mock) ---
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            const originalText = btn.innerText;
+
+            btn.innerText = 'Sending...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            // Simulate sending
+            setTimeout(() => {
+                btn.innerText = 'Message Sent!';
+                btn.classList.remove('from-brand-purple', 'to-brand-cyan');
+                btn.classList.add('bg-green-500');
+
+                setTimeout(() => {
+                    this.reset();
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-75', 'cursor-not-allowed', 'bg-green-500');
+                    btn.classList.add('from-brand-purple', 'to-brand-cyan');
+                }, 3000);
+            }, 1500);
+        });
+    </script>
+</body>
+
+</html>
